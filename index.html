@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa's Naughty or Nice: Road Safety Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #c0392b; /* Christmas Red */
+            font-family: 'Nunito', sans-serif;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle, #e74c3c 10%, transparent 10%), radial-gradient(circle, #e74c3c 10%, transparent 10%);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            overflow: hidden;
+        }
+
+        /* Snow Effect */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+
+        #game-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+            text-align: center;
+            z-index: 10;
+            border: 8px solid #27ae60; /* Christmas Green */
+        }
+
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 3.5rem;
+            color: #c0392b;
+            margin-top: 0;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px #ecf0f1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        /* Card Styling */
+        #scenario-card {
+            background-color: #ecf0f1;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px dashed #bdc3c7;
+        }
+
+        #scenario-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        #scenario-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        /* Buttons */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Mountains of Christmas', cursive;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 45%;
+            color: white;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-naughty {
+            background-color: #e74c3c; /* Red */
+        }
+        .btn-naughty:hover { background-color: #c0392b; }
+
+        .btn-nice {
+            background-color: #27ae60; /* Green */
+        }
+        .btn-nice:hover { background-color: #2ecc71; }
+
+        /* Feedback Section */
+        #feedback-area {
+            margin-top: 20px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            min-height: 80px;
+            display: none; /* Hidden initially */
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        #next-btn {
+            background-color: #3498db;
+            color: white;
+            margin-top: 15px;
+            display: none; /* Hidden initially */
+        }
+
+        /* Score */
+        #score-display {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: #f1c40f;
+            color: #c0392b;
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transform: rotate(10deg);
+        }
+
+        /* End Screen */
+        #end-screen {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            #scenario-text { font-size: 1.4rem; }
+            .btn { padding: 15px 20px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="score-display">0/0</div>
+
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <h1>🎅 Santa's Safety List 📜</h1>
+            <p class="subtitle">Help Santa decide who goes on the Naughty (Unsafe) List and who goes on the Nice (Safe) List!</p>
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                <strong>How to play:</strong><br>
+                1. Read the card.<br>
+                2. Choose <strong>"NAUGHTY!"</strong> if it's dangerous.<br>
+                3. Choose <strong>"NICE!"</strong> if it's safe.
+            </p>
+            <button class="btn btn-nice" onclick="startGame()">Start Class Game</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" style="display: none;">
+            <div id="scenario-card">
+                <span id="scenario-icon">🤔</span>
+                <div id="scenario-text">Loading...</div>
+            </div>
+
+            <div class="btn-container" id="choice-buttons">
+                <button class="btn btn-naughty" onclick="makeChoice('naughty')">❌ Naughty List<br><small>(Unsafe)</small></button>
+                <button class="btn btn-nice" onclick="makeChoice('nice')">✅ Nice List<br><small>(Safe)</small></button>
+            </div>
+
+            <div id="feedback-area"></div>
+            <button class="btn" id="next-btn" onclick="nextQuestion()">Next Card ➡️</button>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen">
+            <h1>Class Results!</h1>
+            <div id="final-score" style="font-size: 3rem; font-weight: bold; color: #27ae60; margin: 20px;"></div>
+            <p id="final-message" style="font-size: 1.5rem;"></p>
+            <button class="btn btn-nice" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Data derived directly from the Lesson Plan & Worksheets
+        const scenarios = [
+            {
+                text: "An Elf is riding his bike to the toy factory, but he forgot his helmet at home.",
+                type: "naughty",
+                icon: "🚲",
+                feedback: "That's unsafe! Always go back for your helmet, even if you are late!"
+            },
+            {
+                text: "Rudolph stops at the curb, looks left, looks right, and listens before crossing.",
+                type: "nice",
+                icon: "🦌",
+                feedback: "Correct! Remember: Stop, Look, Listen, Think."
+            },
+            {
+                text: "Mrs. Claus is driving the sleigh while texting Santa on her phone.",
+                type: "naughty",
+                icon: "📱",
+                feedback: "Dangerous! Distracted driving puts everyone in danger."
+            },
+            {
+                text: "Tom is walking to school with his headphones on very loud music.",
+                type: "naughty",
+                icon: "🎧",
+                feedback: "Unsafe! He can't hear oncoming traffic."
+            },
+            {
+                text: "A snowman waits for the Green Man (Traffic Light) before walking across.",
+                type: "nice",
+                icon: "🚦",
+                feedback: "Safe! Never cross on red, even if you don't see cars."
+            },
+            {
+                text: "An Elf steps out into the road from behind a parked bus.",
+                type: "naughty",
+                icon: "🚌",
+                feedback: "Very Dangerous! Drivers cannot see you behind a bus."
+            },
+            {
+                text: "A kid wears a seatbelt in the car, even for a short trip.",
+                type: "nice",
+                icon: "🚗",
+                feedback: "Safe! Seatbelts save lives, every single time."
+            },
+            {
+                text: "Playing with a ball on the sidewalk next to a busy icy road.",
+                type: "naughty",
+                icon: "⚽",
+                feedback: "Risky! Keep the ball in a bag so it doesn't roll into traffic."
+            },
+            {
+                text: "Using the Zebra Crossing to get to the Christmas Market.",
+                type: "nice",
+                icon: "🦓",
+                feedback: "Perfect! Zebra crossings are the safest place to cross."
+            },
+            {
+                text: "Walking on the icy road because the sidewalk is crowded.",
+                type: "naughty",
+                icon: "❄️",
+                feedback: "Unsafe! Stay on the pavement/sidewalk where cars don't go."
+            },
+            {
+                text: "Rudolph wears bright, reflective gear so cars can see him at night.",
+                type: "nice",
+                icon: "✨",
+                feedback: "Brilliant! Being seen is being safe, especially in the dark."
+            },
+            {
+                text: "An Elf rides his scooter very fast on a crowded sidewalk.",
+                type: "naughty",
+                icon: "🛴",
+                feedback: "Unsafe! Sidewalks are for walking. Slow down and be careful of others."
+            },
+             {
+                text: "Frosty waits for the bus to drive away before crossing the street.",
+                type: "nice",
+                icon: "🚌",
+                feedback: "Smart move! Never cross behind or in front of a bus where drivers can't see you."
+            },
+            {
+                text: "A Reindeer runs into the road to catch a snowball without looking.",
+                type: "naughty",
+                icon: "❄️",
+                feedback: "Watch out! Never run into the road. Always stop and look first."
+            },
+             {
+                text: "A child in the back seat tells the driver to put their phone away.",
+                type: "nice",
+                icon: "🗣️",
+                feedback: "Great job! Passengers can help keep everyone safe by speaking up."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswering = false;
+
+        // Snow Animation
+        function createSnow() {
+            const snowflake = document.createElement('div');
+            snowflake.innerHTML = '❄️';
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            snowflake.style.opacity = Math.random();
+            document.body.appendChild(snowflake);
+
+            setTimeout(() => {
+                snowflake.remove();
+            }, 5000);
+        }
+        setInterval(createSnow, 300);
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = scenarios[currentQuestionIndex];
+            document.getElementById('scenario-text').innerText = q.text;
+            document.getElementById('scenario-icon').innerText = q.icon;
+            
+            // Reset UI
+            document.getElementById('feedback-area').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('choice-buttons').style.display = 'flex';
+            document.getElementById('score-display').innerText = `${score}/${scenarios.length}`;
+            
+            isAnswering = true;
+        }
+
+        function makeChoice(choice) {
+            if (!isAnswering) return;
+            isAnswering = false;
+
+            const q = scenarios[currentQuestionIndex];
+            const feedbackEl = document.getElementById('feedback-area');
+            
+            document.getElementById('choice-buttons').style.display = 'none';
+            feedbackEl.style.display = 'block';
+            document.getElementById('next-btn').style.display = 'inline-block';
+
+            if (choice === q.type) {
+                // Correct
+                score++;
+                feedbackEl.className = 'feedback-correct';
+                feedbackEl.innerHTML = `🌟 THAT'S RIGHT! 🌟<br><br>${q.feedback}`;
+                playSound(true);
+            } else {
+                // Wrong
+                feedbackEl.className = 'feedback-wrong';
+                feedbackEl.innerHTML = `⚠️ OOPS! ⚠️<br><br>${q.feedback}`;
+                playSound(false);
+            }
+            
+            document.getElementById('score-display').innerText = `${score}/${scenarios.length}`;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < scenarios.length) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = `${score} / ${scenarios.length}`;
+            
+            let msg = "";
+            if (score === scenarios.length) msg = "Perfect! The whole class is on the Nice List! 🎁";
+            else if (score > (scenarios.length * 0.6)) msg = "Great job! Most of you are Road Safety Experts! 🎄";
+            else msg = "Good effort, but let's review our safety rules again! 🎅";
+            
+            document.getElementById('final-message').innerText = msg;
+        }
+
+        // Simple Audio Context for feedback sounds (No external files needed)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(isCorrect) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (isCorrect) {
+                // High pitch ding
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            } else {
+                // Low pitch buzz
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+    </script>
+</body>
+</html>
